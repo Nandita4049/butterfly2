@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Butterfly Effect: The Question Garden</title>
+<meta name="claude:search" content="A Table Topics game set in a twilight magical garden. Pick a flying butterfly to unfold a parchment with a hidden question. Each of the 15 questions appears only once per session. Also a butterfly question picker for Toastmasters.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--night:#170f38;--gold:#ffd97a;--pink:#ff9fd2;--paper:#f6e6b8;--ink:#3b2410}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 55%,#6b3f9e 0,#34206b 40%,var(--night) 100%);color:#fff4dc;font-family:'Cormorant Garamond',Georgia,serif}
+#garden{position:relative;height:100%;transition:filter .6s}
+body.open #garden{filter:blur(6px) brightness(.6)}
+header{position:absolute;top:2vh;width:100%;text-align:center;z-index:3;padding:0 12px;pointer-events:none}
+h1{font:700 clamp(22px,4.2vw,56px) 'Cinzel Decorative',Georgia,serif;color:var(--gold);text-shadow:0 0 24px #ffb84d99}
+header p{font-style:italic;font-size:clamp(15px,1.7vw,23px)}
+#count{position:absolute;right:16px;bottom:12px;z-index:3;font-size:clamp(14px,1.6vw,22px);color:var(--gold)}
+#hint{position:absolute;bottom:42px;width:100%;text-align:center;z-index:3;font-size:clamp(17px,2vw,28px);text-shadow:0 0 12px #000;pointer-events:none}
+#tree{position:absolute;inset:0;width:100%;height:100%}
+#field{position:absolute;left:4%;right:4%;top:19%;bottom:17%;z-index:2}
+.b{position:absolute;width:var(--s);height:var(--s);transform:translate(-50%,-50%);transition:left 1s,top 1s,width 1s,height 1s;background:none;border:0;padding:0;cursor:pointer}
+.b i{display:block;width:100%;height:100%;animation:drift var(--d) ease-in-out infinite alternate}
+.b svg,.mini{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 9px var(--c))}
+.wing{transform-origin:50px 50px;animation:flap .55s ease-in-out infinite alternate}
+.b:hover svg,.b:focus-visible svg{filter:drop-shadow(0 0 18px #fff)}
+.b.last svg{filter:drop-shadow(0 0 14px gold) drop-shadow(0 0 34px gold)}
+@keyframes flap{to{transform:scaleX(.55)}}
+@keyframes drift{from{transform:translate(-9px,-7px) rotate(-7deg)}to{transform:translate(9px,9px) rotate(7deg)}}
+.dot{position:absolute;border-radius:50%;pointer-events:none;animation:float linear infinite}
+@keyframes float{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(30px,var(--y));opacity:0}}
+#flyer{position:fixed;z-index:8;pointer-events:none;transition:all 1s cubic-bezier(.5,0,.2,1)}
+#modal{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:4vh 4vw}
+#modal.show{display:grid}
+#scroll{position:relative;width:min(900px,100%);max-height:88vh;text-align:center;color:var(--ink);padding:clamp(40px,7vh,70px) clamp(20px,5vw,70px) 28px;background:radial-gradient(circle at 20% 30%,#b9893a22 0 8%,transparent 30%),radial-gradient(ellipse,#fff5d6 30%,var(--paper) 65%,#d6ae62);border:3px solid #c99a3d;box-shadow:0 0 45px #ffcf6acc,inset 0 0 60px #8a5a1f66;transform:scaleY(.02);opacity:0;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .4s}
+#scroll:before,#scroll:after{content:"";position:absolute;left:-14px;right:-14px;height:24px;border-radius:14px;background:linear-gradient(#8c6426,#f7df9c 45%,#a8792e);box-shadow:0 4px 10px #0007}
+#scroll:before{top:-13px}#scroll:after{bottom:-13px}
+#modal.unfold #scroll{transform:none;opacity:1}
+#inner{overflow:auto;max-height:calc(88vh - 110px)}
+#q{font-size:clamp(26px,min(4.6vw,7vh),58px);font-weight:600;line-height:1.25;margin:14px 0;opacity:0;filter:blur(8px);transition:1s .6s}
+.unfold #q{opacity:1;filter:none}
+.mini{width:64px;height:54px}
+.tag{font-size:clamp(17px,2vw,26px);font-style:italic;color:#7a4b12}
+.btn{margin-top:18px;padding:12px 26px;font:700 clamp(14px,1.5vw,18px) 'Cinzel Decorative',Georgia,serif;background:#4b2a78;color:#ffe7a8;border:2px solid #c99a3d;border-radius:40px;cursor:pointer}
+.btn:focus-visible,.b:focus-visible{outline:3px solid #fff}
+#end{position:absolute;inset:0;z-index:4;display:none;place-content:center;text-align:center;padding:20px;background:#170f38bb}
+#end h2{font:700 clamp(28px,5vw,66px) 'Cinzel Decorative',Georgia,serif;color:var(--gold);text-shadow:0 0 30px gold}
+#end p{font-size:clamp(20px,2.6vw,34px);margin-top:14px}
+#end .btn{justify-self:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<main id="garden">
+<svg id="tree" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<header><h1>BUTTERFLY EFFECT</h1><p>“Every butterfly carries a thought. Every thought creates a possibility.”</p></header>
+<div id="field"></div>
+<p id="hint">Choose a butterfly and discover your next Table Topic!</p>
+<div id="count" aria-live="polite"></div>
+<section id="end">
+<h2>The Garden is at rest</h2>
+<p>All 15 thoughts have taken flight.<br>Thank you for every possibility you shared.</p>
+<button class="btn" id="again">Start a new session</button>
+</section>
+</main>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="q">
+<div id="scroll"><div id="inner">
+<div id="seal"></div>
+<p id="q"></p>
+<p class="tag">YOUR NEXT TABLE TOPIC</p>
+<button class="btn" id="back">BACK TO THE GARDEN</button>
+</div></div>
+</div>
+<script>
+const Q=[
+"If you had the power to pause time for 10 minutes every day, how would you use it?",
+"If one person in this meeting became invisible for a day, who would cause the most chaos?",
+"What if nobody could say the word \"NO\" for one day? What would happen?",
+"If you could make one ordinary object in your house magical, which would you choose and what would it do?",
+"Your future self sends you a message saying, \"That one small decision was everything!\" What decision do you hope they're talking about?",
+"If you could rename Monday to make people love it, what would you call it?",
+"If you could make one fictional character your college roommate, who would you choose?",
+"What if every person had a button that could undo one decision per day? Would the world become better or more confusing? And what would you undo today?",
+"If one food item could become the official currency of the world, what would you choose?",
+"If you could exchange one skill with your best friend, which skill would you exchange?",
+"If your phone could reveal one decision that changed your life, what do you think it would show?",
+"If one everyday object disappeared from the world for 24 hours, which disappearance would cause the biggest chaos?",
+"If you could see the long-term consequences of just one decision before making it, which decision would you examine?",
+"If you could delete one invention from human history, what would disappear and how would life change?",
+"One tiny thing you do today makes you famous tomorrow. What do you hope you become famous for?"];
+const $=id=>document.getElementById(id),KEY="garden-v1",COL=["#ff7ec8","#a98bff","#5fc8ff","#ffc94d","#7dffcf"];
+const R=Math.random;
+function fresh(){const o=Q.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return{order:o,used:[]}}
+let S;try{S=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+if(!S||!S.order||!S.used)S=fresh();
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
+
+function fly(c){const w='<path d="M50 48C30 5 0 8 6 34c3 18 24 22 44 16C22 52 10 68 24 84c13 10 24-10 26-30z"/>';
+return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wing" fill="${c}" stroke="#fff6" stroke-width="2">${w}<g transform="matrix(-1 0 0 1 100 0)">${w}</g></g><path d="M50 34v40M50 36l-9-16M50 36l9-16" stroke="#fff3cf" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`}
+
+(function scene(){let s="";
+function branch(x,y,a,len,w,d){const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;
+s+=`<path d="M${x} ${y}Q${(x+x2)/2+(R()-.5)*30} ${(y+y2)/2} ${x2} ${y2}" stroke="${d>2?'#4a2a55':'#d99bd8'}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+if(d){branch(x2,y2,a-.35-R()*.3,len*.76,w*.62,d-1);branch(x2,y2,a+.35+R()*.3,len*.76,w*.62,d-1)}
+else for(let i=0;i<3;i++)s+=`<circle cx="${x2+(R()-.5)*50}" cy="${y2+(R()-.5)*40}" r="${3+R()*7}" fill="${COL[i]}" opacity=".55"/>`}
+s+='<path d="M430 690Q485 600 465 470L540 470Q515 600 575 690Z" fill="#4a2a55"/>';
+[[-2.7,135],[-2.1,130],[-1.57,115],[-1.05,130],[-.45,135]].forEach(([a,l])=>branch(502,490,a,l,24,4));
+s+='<ellipse cx="500" cy="725" rx="700" ry="75" fill="#17333f"/>';
+for(let i=0;i<70;i++){const x=R()*1000,y=655+R()*40,c=COL[i%5];s+=`<path d="M${x} 700L${x} ${y}" stroke="#3f8a6a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${4+R()*6}" fill="${c}"/><circle cx="${x}" cy="${y}" r="2" fill="#fff3b0"/>`}
+$("tree").innerHTML=s;
+for(let i=0;i<60;i++){const d=document.createElement("span"),leaf=i<14,z=leaf?9:2+R()*4;d.className="dot";
+d.style.cssText=`left:${R()*100}%;top:${leaf?R()*50:30+R()*65}%;width:${z}px;height:${leaf?z*.6:z}px;background:${leaf?'#b8ffb0':'#ffe58a'};box-shadow:0 0 10px 2px ${leaf?'#8fe':'#ffd45a'};--y:${leaf?'35vh':'-12vh'};animation-duration:${6+R()*9}s;animation-delay:-${R()*12}s`;$("garden").appendChild(d)}})();
+
+const field=$("field"),els={};let busy=false,origin;
+S.order.forEach((qi,slot)=>{if(S.used.includes(slot))return;
+const b=document.createElement("button"),c=COL[slot%5];b.className="b";b.style.setProperty("--c",c);b.setAttribute("aria-label","Choose butterfly "+(slot+1));
+b.innerHTML=`<i style="--d:${2.5+R()*2.5}s">${fly(c)}</i>`;b.onclick=()=>pick(slot,c);field.appendChild(b);els[slot]=b});
+
+function layout(){const list=Object.values(els),n=list.length;if(!n)return;
+const W=field.clientWidth,H=field.clientHeight,cols=Math.min(n,Math.max(1,Math.round(Math.sqrt(n*W/H)))),rows=Math.ceil(n/cols),size=Math.max(44,Math.min(n==1?190:130,W/cols*.65,H/rows*.75));
+let k=0;for(let r=0;r<rows;r++){const m=Math.floor(n/rows)+(r<n%rows?1:0);
+for(let i=0;i<m;i++){const b=list[k++];b.style.left=(i+.5)/m*100+"%";b.style.top=(r+.5)/rows*100+(rows>1?(i%2?3:-3):0)+"%";b.style.setProperty("--s",size+"px");b.classList.toggle("last",n==1)}}}
+function count(){const n=Q.length-S.used.length;$("count").textContent=n+(n==1?" QUESTION":" QUESTIONS")+" REMAINING";
+$("hint").textContent=n==1?"One final butterfly. One last possibility…":n?"Choose a butterfly and discover your next Table Topic!":""}
+
+function pick(slot,c){if(busy||!els[slot])return;busy=true;
+const b=els[slot],r=b.getBoundingClientRect();S.used.push(slot);save();delete els[slot];
+const f=document.createElement("div");f.id="flyer";f.innerHTML=fly(c);f.style.cssText=`--c:${c};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.appendChild(f);
+b.remove();count();layout();document.body.classList.add("open");$("q").textContent=Q[S.order[slot]];$("seal").innerHTML=`<div class="mini" style="margin:auto;--c:${c}">${fly(c)}</div>`;
+f.offsetWidth;const z=Math.min(200,innerWidth*.35);Object.assign(f.style,{left:(innerWidth-z)/2+"px",top:(innerHeight-z)/2+"px",width:z+"px",height:z+"px"});
+setTimeout(()=>{$("modal").classList.add("show");$("modal").offsetWidth;$("modal").classList.add("unfold");
+Object.assign(f.style,{opacity:0,top:"8vh",width:"60px",height:"60px",left:(innerWidth-60)/2+"px"});
+setTimeout(()=>{f.remove();$("back").focus();busy=false},1000)},1100)}
+function ending(){if(S.used.length==Q.length){$("end").style.display="grid";$("hint").textContent=""}}
+$("back").onclick=()=>{if(busy)return;busy=true;$("modal").classList.remove("unfold");
+setTimeout(()=>{$("modal").classList.remove("show");document.body.classList.remove("open");busy=false;ending()},700)};
+addEventListener("keydown",e=>{if(e.key=="Escape"&&$("modal").classList.contains("show"))$("back").click()});
+$("again").onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Click again to confirm";return}
+try{sessionStorage.removeItem(KEY)}catch(x){}location.reload()};
+addEventListener("resize",layout);count();layout();ending();
+</script>
+</body>
+</html>
